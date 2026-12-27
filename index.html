@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBM - Ropa hecha a medida</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff7fb;color:#333}
+header{background:linear-gradient(90deg,#ff4fa3,#8b5cf6,#06b6d4,#f59e0b);color:white;padding:18px;text-align:center;position:sticky;top:0;z-index:5}
+.logo{font-size:42px;font-weight:900;letter-spacing:4px;text-shadow:2px 2px #0003}
+.logo span{color:#ffe600}
+.buscador{width:92%;padding:13px;border:0;border-radius:25px;margin-top:10px;font-size:16px}
+.categorias{display:flex;gap:8px;overflow-x:auto;padding:14px}
+.categorias button{border:0;padding:10px 18px;border-radius:25px;background:#eee;font-weight:bold;white-space:nowrap}
+.categorias button.activa{background:#ff4fa3;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px 90px}
+.tarjeta{background:white;border-radius:18px;overflow:hidden;box-shadow:0 3px 12px #0002;position:relative}
+.tarjeta img{width:100%;height:180px;object-fit:cover;background:#ddd}
+.corazon{position:absolute;top:8px;right:8px;border:0;background:white;border-radius:50%;width:38px;height:38px;font-size:20px}
+.info{padding:11px}
+.info h3{margin:3px 0;font-size:16px}
+.estrellas{color:#f59e0b}
+.precio{font-size:19px;font-weight:900;color:#d81b72}
+.etiqueta{display:inline-block;background:#e0f7fa;color:#007c91;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:bold}
+.boton{width:100%;border:0;padding:12px;border-radius:12px;background:linear-gradient(90deg,#ff4fa3,#8b5cf6);color:white;font-weight:bold;margin-top:8px}
+.canastaBtn{position:fixed;right:16px;bottom:16px;border:0;background:#25d366;color:white;padding:16px 20px;border-radius:30px;font-weight:900;box-shadow:0 4px 14px #0004;z-index:6}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;overflow-y:auto}
+.caja{background:white;margin:25px 14px;border-radius:20px;padding:18px}
+.caja img{width:100%;height:300px;object-fit:cover;border-radius:15px}
+.cerrar{float:right;border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:18px}
+.color{width:34px;height:34px;border-radius:50%;border:3px solid #ddd;display:inline-block;margin:4px;cursor:pointer}
+.color.sel{border-color:#ff4fa3}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
+.whatsapp{background:#25d366}
+.item{border-bottom:1px solid #eee;padding:10px 0}
+.nequi{background:#f3e8ff;border:2px solid #8b5cf6;border-radius:15px;padding:14px;margin-top:14px}
+.nequi .numero{font-size:24px;font-weight:900}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">M<span>B</span>M</div>
+<p>✂️ Ropa hecha a medida con amor</p>
+<input class="buscador" id="buscar" placeholder="🔍 Buscar vestido, conjunto, enterizo...">
+</header>
+<div class="categorias" id="categorias"></div>
+<div class="grid" id="grid"></div>
+<button class="canastaBtn" onclick="abrirCanasta()">🧺 Canasta (<span id="cantidad">0</span>)</button>
+<div class="modal" id="modal"><div class="caja" id="caja"></div></div>
+
+<script>
+const WHATSAPP="573113146471";
+const NEQUI="3113146471";
+const CANTIDADES={Mujer:20,Hombre:20,"Niña":20,"Niño":15,"Bebé":27};
+const ARCHIVOS={Mujer:"mujer",Hombre:"hombre","Niña":"nina","Niño":"nino","Bebé":"bebe"};
+const PRECIOS={Mujer:80000,Hombre:70000,"Niña":60000,"Niño":55000,"Bebé":45000};
+const NOMBRES={
+"Bebé":["Pijama azul de ositos","Conjunto de la jirafa","Conjunto amarillo de osito y tigre","Overol amarillo de osito","Ajuar amarillo de tigrillo","Conjunto de ositos con globos","Ajuar azul de roboticos","Enterizo azul con osito","Conjunto elegante con corbatín","Enterizo azul cuello blanco","Conjunto con corbatín y tirantes","Conjunto azul de roboticos","Conjunto celeste de ratoncito","Body amarillo de osito","Conjunto blanco de ratoncito","Short de flores con moño","Overol de osito crema","Conjunto de ositos cafés","Vestido de princesa azul y amarillo","Enterizo de mariquita","Vestido de hada verde","Enterizo vestido verde con flores","Conjunto blanco con moños dorados","Enterizo amarillo con moños","Conjunto amarillo de cerecitas","Vestido rojo de cerezas","Overol rojo de punticos"],
+"Niño":["Conjunto de camisa y short de rayas","Conjunto celeste de camisa y short","Conjunto blanco con zigzags de colores"]
+};
+const telas=["Algodón premium","Lino fresco","Satín suave","Viscosa","Jean stretch","Encaje fino"];
+let productos=[],id=1;
+for(let categoria in CANTIDADES){
+ for(let i=1;i<=CANTIDADES[categoria];i++){
+  let nombre=(NOMBRES[categoria]&&NOMBRES[categoria][i-1])||("Diseño "+categoria+" "+i);
+  productos.push({id:id++,nombre,categoria,precio:PRECIOS[categoria],
+   foto:ARCHIVOS[categoria]+i+".jpg",
+   tela:telas[i%telas.length],estrellas:5,dias:5+(i%6)});
+ }
+}
+let categoriaActual="Todos",canasta=[],favoritos=new Set(),actual=null,colorSel="Rosado";
+const cats=["Todos","Mujer","Hombre","Niña","Niño","Bebé","❤️ Favoritos"];
+document.getElementById("categorias").innerHTML=cats.map(c=>`<button class="${c==categoriaActual?'activa':''}" onclick="filtrar('${c}')">${c}</button>`).join("");
+function dinero(n){return "$"+n.toLocaleString("es-CO")}
+function mostrar(){
+ let texto=document.getElementById("buscar").value.toLowerCase();
+ let lista=productos.filter(p=>(categoriaActual=="Todos"||p.categoria==categoriaActual||(categoriaActual=="❤️ Favoritos"&&favoritos.has(p.id)))&&p.nombre.toLowerCase().includes(texto));
+ document.getElementById("grid").innerHTML=lista.map(p=>`
+ <div class="tarjeta"><img src="${p.foto}" onerror="this.src='https://picsum.photos/seed/mbm${p.id}/500/600'">
+ <button class="corazon" onclick="fav(${p.id})">${favoritos
