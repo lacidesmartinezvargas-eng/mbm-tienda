@@ -8,7 +8,7 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#fff7fb;color:#333}
 header{background:linear-gradient(90deg,#ff4fa3,#8b5cf6,#06b6d4,#f59e0b);color:white;padding:18px;text-align:center;position:sticky;top:0;z-index:5}
-.logo{font-size:42px;font-weight:900;letter-spacing:4px;text-shadow:2px 2px #0003}
+.logo{font-size:42px;font-weight:900;letter-spacing:4px}
 .logo span{color:#ffe600}
 .buscador{width:92%;padding:13px;border:0;border-radius:25px;margin-top:10px;font-size:16px}
 .categorias{display:flex;gap:8px;overflow-x:auto;padding:14px}
@@ -19,13 +19,12 @@ header{background:linear-gradient(90deg,#ff4fa3,#8b5cf6,#06b6d4,#f59e0b);color:w
 .tarjeta img{width:100%;height:180px;object-fit:cover;background:#ddd}
 .corazon{position:absolute;top:8px;right:8px;border:0;background:white;border-radius:50%;width:38px;height:38px;font-size:20px}
 .info{padding:11px}
-.info h3{margin:3px 0;font-size:16px}
 .estrellas{color:#f59e0b}
 .precio{font-size:19px;font-weight:900;color:#d81b72}
 .etiqueta{display:inline-block;background:#e0f7fa;color:#007c91;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:bold}
 .boton{width:100%;border:0;padding:12px;border-radius:12px;background:linear-gradient(90deg,#ff4fa3,#8b5cf6);color:white;font-weight:bold;margin-top:8px}
-.canastaBtn{position:fixed;right:16px;bottom:16px;border:0;background:#25d366;color:white;padding:16px 20px;border-radius:30px;font-weight:900;box-shadow:0 4px 14px #0004;z-index:6}
-.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;overflow-y:auto}
+.canastaBtn{position:fixed;right:16px;bottom:16px;border:0;background:#25d366;color:white;padding:16px 20px;border-radius:30px;font-weight:900;z-index:6}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;overflow-y:auto}
 .caja{background:white;margin:25px 14px;border-radius:20px;padding:18px}
 .caja img{width:100%;height:300px;object-fit:cover;border-radius:15px}
 .cerrar{float:right;border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:18px}
@@ -35,47 +34,173 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 .whatsapp{background:#25d366}
 .item{border-bottom:1px solid #eee;padding:10px 0}
 .nequi{background:#f3e8ff;border:2px solid #8b5cf6;border-radius:15px;padding:14px;margin-top:14px}
-.nequi .numero{font-size:24px;font-weight:900}
+.numero{font-size:24px;font-weight:900}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">M<span>B</span>M</div>
-<p>✂️ Ropa hecha a medida con amor</p>
-<input class="buscador" id="buscar" placeholder="🔍 Buscar vestido, conjunto, enterizo...">
+<p>Ropa hecha a medida con amor</p>
+<input class="buscador" id="buscar" placeholder="Buscar vestido, conjunto, enterizo...">
 </header>
 <div class="categorias" id="categorias"></div>
 <div class="grid" id="grid"></div>
-<button class="canastaBtn" onclick="abrirCanasta()">🧺 Canasta (<span id="cantidad">0</span>)</button>
+<button class="canastaBtn" onclick="abrirCanasta()">Canasta (<span id="cantidad">0</span>)</button>
 <div class="modal" id="modal"><div class="caja" id="caja"></div></div>
-
 <script>
-const WHATSAPP="573113146471";
-const NEQUI="3113146471";
-const CANTIDADES={Mujer:20,Hombre:20,"Niña":20,"Niño":15,"Bebé":27};
-const ARCHIVOS={Mujer:"mujer",Hombre:"hombre","Niña":"nina","Niño":"nino","Bebé":"bebe"};
-const PRECIOS={Mujer:80000,Hombre:70000,"Niña":60000,"Niño":55000,"Bebé":45000};
-const NOMBRES={
-"Bebé":["Pijama azul de ositos","Conjunto de la jirafa","Conjunto amarillo de osito y tigre","Overol amarillo de osito","Ajuar amarillo de tigrillo","Conjunto de ositos con globos","Ajuar azul de roboticos","Enterizo azul con osito","Conjunto elegante con corbatín","Enterizo azul cuello blanco","Conjunto con corbatín y tirantes","Conjunto azul de roboticos","Conjunto celeste de ratoncito","Body amarillo de osito","Conjunto blanco de ratoncito","Short de flores con moño","Overol de osito crema","Conjunto de ositos cafés","Vestido de princesa azul y amarillo","Enterizo de mariquita","Vestido de hada verde","Enterizo vestido verde con flores","Conjunto blanco con moños dorados","Enterizo amarillo con moños","Conjunto amarillo de cerecitas","Vestido rojo de cerezas","Overol rojo de punticos"],
-"Niño":["Conjunto de camisa y short de rayas","Conjunto celeste de camisa y short","Conjunto blanco con zigzags de colores"]
-};
-const telas=["Algodón premium","Lino fresco","Satín suave","Viscosa","Jean stretch","Encaje fino"];
-let productos=[],id=1;
-for(let categoria in CANTIDADES){
- for(let i=1;i<=CANTIDADES[categoria];i++){
-  let nombre=(NOMBRES[categoria]&&NOMBRES[categoria][i-1])||("Diseño "+categoria+" "+i);
-  productos.push({id:id++,nombre,categoria,precio:PRECIOS[categoria],
-   foto:ARCHIVOS[categoria]+i+".jpg",
-   tela:telas[i%telas.length],estrellas:5,dias:5+(i%6)});
+var WHATSAPP="573113146471";
+var NEQUI="3113146471";
+var CANTIDADES={Mujer:20,Hombre:20,Nina:20,Nino:15,Bebe:27};
+var NOMBRES_CATEGORIA={Mujer:"Mujer",Hombre:"Hombre",Nina:"Niña",Nino:"Niño",Bebe:"Bebé"};
+var ARCHIVOS={Mujer:"mujer",Hombre:"hombre",Nina:"nina",Nino:"nino",Bebe:"bebe"};
+var PRECIOS={Mujer:80000,Hombre:70000,Nina:60000,Nino:55000,Bebe:45000};
+var NOMBRES_BEBE=["Pijama azul de ositos","Conjunto de la jirafa","Conjunto amarillo de osito y tigre","Overol amarillo de osito","Ajuar amarillo de tigrillo","Conjunto de ositos con globos","Ajuar azul de roboticos","Enterizo azul con osito","Conjunto elegante con corbatin","Enterizo azul cuello blanco","Conjunto con corbatin y tirantes","Conjunto azul de roboticos","Conjunto celeste de ratoncito","Body amarillo de osito","Conjunto blanco de ratoncito","Short de flores con mono","Overol de osito crema","Conjunto de ositos cafes","Vestido de princesa azul y amarillo","Enterizo de mariquita","Vestido de hada verde","Enterizo vestido verde con flores","Conjunto blanco con monos dorados","Enterizo amarillo con monos","Conjunto amarillo de cerecitas","Vestido rojo de cerezas","Overol rojo de punticos"];
+var NOMBRES_NINO=["Conjunto de camisa y short de rayas","Conjunto celeste de camisa y short","Conjunto blanco con zigzags de colores"];
+var telas=["Algodon premium","Lino fresco","Satin suave","Viscosa","Jean stretch","Encaje fino"];
+var productos=[];var id=1;
+for(var clave in CANTIDADES){
+ for(var i=1;i<=CANTIDADES[clave];i++){
+  var nombre="Diseno "+NOMBRES_CATEGORIA[clave]+" "+i;
+  if(clave==="Bebe"&&NOMBRES_BEBE[i-1])nombre=NOMBRES_BEBE[i-1];
+  if(clave==="Nino"&&NOMBRES_NINO[i-1])nombre=NOMBRES_NINO[i-1];
+  productos.push({id:id,nombre:nombre,clave:clave,categoria:NOMBRES_CATEGORIA[clave],precio:PRECIOS[clave],foto:ARCHIVOS[clave]+i+".jpg",tela:telas[i%telas.length],dias:5+(i%6)});
+  id++;
  }
 }
-let categoriaActual="Todos",canasta=[],favoritos=new Set(),actual=null,colorSel="Rosado";
-const cats=["Todos","Mujer","Hombre","Niña","Niño","Bebé","❤️ Favoritos"];
-document.getElementById("categorias").innerHTML=cats.map(c=>`<button class="${c==categoriaActual?'activa':''}" onclick="filtrar('${c}')">${c}</button>`).join("");
-function dinero(n){return "$"+n.toLocaleString("es-CO")}
+var categoriaActual="Todos";var canasta=[];var favoritos={};var actual=null;var colorSel="Rosado";
+var cats=["Todos","Mujer","Hombre","Nina","Nino","Bebe","Favoritos"];
+function dinero(n){return "$"+n.toLocaleString("es-CO");}
+function pintarCategorias(){
+ var html="";
+ for(var i=0;i<cats.length;i++){
+  var c=cats[i];var texto=c==="Favoritos"?"Favoritos":(NOMBRES_CATEGORIA[c]||c);
+  html+='<button class="'+(c===categoriaActual?"activa":"")+'" onclick="filtrar(\''+c+'\')">'+texto+"</button>";
+ }
+ document.getElementById("categorias").innerHTML=html;
+}
 function mostrar(){
- let texto=document.getElementById("buscar").value.toLowerCase();
- let lista=productos.filter(p=>(categoriaActual=="Todos"||p.categoria==categoriaActual||(categoriaActual=="❤️ Favoritos"&&favoritos.has(p.id)))&&p.nombre.toLowerCase().includes(texto));
- document.getElementById("grid").innerHTML=lista.map(p=>`
- <div class="tarjeta"><img src="${p.foto}" onerror="this.src='https://picsum.photos/seed/mbm${p.id}/500/600'">
- <button class="corazon" onclick="fav(${p.id})">${favoritos
+ var texto=document.getElementById("buscar").value.toLowerCase();
+ var html="";
+ for(var i=0;i<productos.length;i++){
+  var p=productos[i];
+  var pasa=categoriaActual==="Todos"||p.clave===categoriaActual||(categoriaActual==="Favoritos"&&favoritos[p.id]);
+  if(pasa&&p.nombre.toLowerCase().indexOf(texto)>=0){
+   html+='<div class="tarjeta"><img src="'+p.foto+'" onerror="this.onerror=null;this.src=\'https://picsum.photos/seed/mbm'+p.id+'/500/600\'">';
+   html+='<button class="corazon" onclick="fav('+p.id+')">'+(favoritos[p.id]?"❤️":"🤍")+"</button>";
+   html+='<div class="info"><span class="etiqueta">Hecho a medida</span><h3>'+p.nombre+'</h3>';
+   html+='<div class="estrellas">★★★★★ 5</div><div class="precio">'+dinero(p.precio)+"</div>";
+   html+='<button class="boton" onclick="ver('+p.id+')">Ver diseno</button></div></div>';
+  }
+ }
+ document.getElementById("grid").innerHTML=html;
+}
+document.getElementById("buscar").oninput=mostrar;
+function filtrar(c){categoriaActual=c;pintarCategorias();mostrar();}
+function fav(x){favoritos[x]=!favoritos[x];mostrar();}
+function ver(x){
+ for(var i=0;i<productos.length;i++)if(productos[i].id===x)actual=productos[i];
+ var colores=["Rosado","Rojo","Azul","Verde","Amarillo","Morado","Blanco","Negro"];
+ var codigos={Rosado:"#ff8fc7",Rojo:"#ef4444",Azul:"#3b82f6",Verde:"#22c55e",Amarillo:"#facc15",Morado:"#a855f7",Blanco:"#ffffff",Negro:"#222222"};
+ var html='<button class="cerrar" onclick="cerrar()">X</button>';
+ html+='<img src="'+actual.foto+'" onerror="this.onerror=null;this.src=\'https://picsum.photos/seed/mbm'+actual.id+'/500/600\'">';
+ html+="<h2>"+actual.nombre+"</h2><div class='estrellas'>★★★★★ 5</div>";
+ html+="<p><b>Opiniones de clientas:</b> Me quedo perfecto, la tela es hermosa.</p>";
+ html+="<p><b>Hecho a medida</b> especialmente para ti.</p>";
+ html+="<p><b>Tela:</b> "+actual.tela+", de buena calidad, suave y duradera.</p>";
+ html+="<p><b>Por que cuesta "+dinero(actual.precio)+"?</b><br>Porque incluye la tela de calidad, el corte a tu medida, la confeccion a mano y los acabados. No es ropa de fabrica, es una prenda unica para ti.</p>";
+ html+="<p><b>Tiempo de entrega:</b> "+actual.dias+" dias despues del anticipo.</p>";
+ html+="<p><b>Por que se tarda el pedido?</b> Porque tu prenda no esta hecha: se corta a tu medida y se cose a mano. El tiempo depende de los pedidos que haya antes, de que tan elaborado es el diseno y del lugar donde vives.</p>";
+ html+="<p><b>Colores disponibles:</b></p>";
+ for(var j=0;j<colores.length;j++){
+  var c=colores[j];
+  html+='<span class="color '+(c===colorSel?"sel":"")+'" style="background:'+codigos[c]+'" onclick="colorSel=\''+c+'\';ver('+actual.id+')"></span>';
+ }
+ html+="<p>Color escogido: <b>"+colorSel+"</b></p>";
+ html+='<button class="boton" onclick="agregar()">Meter a la canastica</button>';
+ document.getElementById("caja").innerHTML=html;
+ document.getElementById("modal").style.display="block";
+}
+function agregar(){
+ canasta.push({nombre:actual.nombre,categoria:actual.categoria,precio:actual.precio,color:colorSel});
+ document.getElementById("cantidad").textContent=canasta.length;
+ cerrar();alert("Metido a la canastica");
+}
+function abrirCanasta(){
+ if(canasta.length===0){alert("Tu canastica esta vacia");return;}
+ var total=0;for(var i=0;i<canasta.length;i++)total+=canasta[i].precio;
+ var html='<button class="cerrar" onclick="cerrar()">X</button><h2>Tu canastica</h2>';
+ for(var j=0;j<canasta.length;j++){
+  var p=canasta[j];
+  html+='<div class="item"><b>'+p.nombre+"</b> ("+p.categoria+")<br>Color: "+p.color+" - "+dinero(p.precio)+' <button onclick="quitar('+j+')">Quitar</button></div>';
+ }
+ html+="<h3>Total de la prenda: "+dinero(total)+"</h3>";
+ html+='<div class="nequi"><h3>Pagar anticipo por Nequi</h3>';
+ html+="<p>Pagas el <b>50% ahora: "+dinero(total/2)+"</b> y lo demas, <b>"+dinero(total/2)+"</b>, cuando se te entregue tu prenda.</p>";
+ html+='<p class="numero">'+NEQUI+"</p>";
+ html+='<button class="boton" onclick="copiarNequi()">Copiar numero de Nequi</button>';
+ html+="<p>Despues de transferir, envianos el comprobante por WhatsApp.</p></div>";
+ html+="<h3>Donde vives? (envio)</h3>";
+ html+='<select id="envio"><option value="0">Recojo en el taller - $0</option><option value="8000">Monteria - $8.000 (1 a 2 dias)</option><option value="12000">Cerca de Monteria - $12.000 (2 a 3 dias)</option><option value="18000">Otra ciudad de Colombia - $18.000 (3 a 5 dias)</option></select>';
+ html+="<p>Cuanto cuesta y cuanto se demora el envio depende del lugar donde vives.</p>";
+ html+="<h3>Direccion de entrega</h3>";
+ html+='<input id="ciudad" placeholder="Ciudad o municipio donde vives">';
+ html+='<input id="barrio" placeholder="Barrio">';
+ html+='<input id="direccion" placeholder="Direccion exacta: calle, numero, casa o apartamento">';
+ html+='<input id="referencia" placeholder="Punto de referencia">';
+ html+='<input id="telefono" placeholder="Tu numero de celular">';
+ html+="<h3>Tus datos, talla y medidas</h3>";
+ html+='<input id="nombre" placeholder="Tu nombre">';
+ html+='<select id="talla"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option></select>';
+ html+='<input id="busto" placeholder="Busto o pecho en cm">';
+ html+='<input id="cintura" placeholder="Cintura en cm">';
+ html+='<input id="cadera" placeholder="Cadera en cm">';
+ html+='<input id="largo" placeholder="Largo que quieres en cm">';
+ html+='<textarea id="notas" placeholder="Algo mas que quieras pedir..."></textarea>';
+ html+="<p><b>Guia de medidas:</b> midete con un metro suave, sin apretar. Busto por la parte mas ancha, cintura por lo mas angosto y cadera por la parte mas ancha.</p>";
+ html+='<button class="boton whatsapp" onclick="enviar('+total+')">Enviar pedido a WhatsApp</button>';
+ document.getElementById("caja").innerHTML=html;
+ document.getElementById("modal").style.display="block";
+}
+function copiarNequi(){
+ if(navigator.clipboard)navigator.clipboard.writeText(NEQUI);
+ alert("Numero copiado: "+NEQUI);
+}
+function quitar(i){
+ canasta.splice(i,1);
+ document.getElementById("cantidad").textContent=canasta.length;
+ if(canasta.length===0)cerrar();else abrirCanasta();
+}
+function cerrar(){document.getElementById("modal").style.display="none";}
+function valor(x){return document.getElementById(x).value;}
+function enviar(total){
+ var envio=document.getElementById("envio");
+ var costoEnvio=Number(envio.value);
+ var lineas=[];
+ for(var i=0;i<canasta.length;i++){
+  var p=canasta[i];
+  lineas.push("- "+p.nombre+" ("+p.categoria+"), color "+p.color+": "+dinero(p.precio));
+ }
+ var mensaje="Hola MBM, quiero hacer este pedido:\n"+lineas.join("\n");
+ mensaje+="\n\nPrenda: "+dinero(total);
+ mensaje+="\nEnvio: "+dinero(costoEnvio)+" ("+envio.options[envio.selectedIndex].text+")";
+ mensaje+="\nTotal con envio: "+dinero(total+costoEnvio);
+ mensaje+="\nAnticipo 50% por Nequi: "+dinero(total/2);
+ mensaje+="\nLo demas lo pago cuando me entreguen la prenda.";
+ mensaje+="\n\nNombre: "+valor("nombre");
+ mensaje+="\nTalla: "+valor("talla");
+ mensaje+="\nBusto/pecho: "+valor("busto")+" cm";
+ mensaje+="\nCintura: "+valor("cintura")+" cm";
+ mensaje+="\nCadera: "+valor("cadera")+" cm";
+ mensaje+="\nLargo: "+valor("largo")+" cm";
+ mensaje+="\nNotas: "+valor("notas");
+ mensaje+="\n\nDireccion de entrega:";
+ mensaje+="\n"+valor("direccion")+", barrio "+valor("barrio")+", "+valor("ciudad");
+ mensaje+="\nReferencia: "+valor("referencia");
+ mensaje+="\nCelular: "+valor("telefono");
+ window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(mensaje));
+}
+pintarCategorias();
+mostrar();
+</script>
+</body>
+</html>
